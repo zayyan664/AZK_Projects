@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AZK Crown Blast</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--gold:linear-gradient(180deg,#fff1a8,#ffc21a 50%,#c78a00);--line:#e7b422}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:radial-gradient(circle at 50% 0,#2b2170,#0c0a24 70%);color:#fff;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;touch-action:none;background-size:cover;background-position:center}
+.scr{display:none;position:absolute;inset:0;max-width:460px;margin:0 auto;padding:18px;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.scr.on{display:flex}
+.gt{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;filter:drop-shadow(0 3px 0 #000)}
+.big{font-size:84px;line-height:.9;letter-spacing:2px}
+.sub{font-size:44px;font-style:italic;line-height:1}
+.rib{background:linear-gradient(#ffd24d,#c78a00);color:#2a1a00;font-weight:800;padding:6px 26px;border-radius:6px;letter-spacing:1px}
+.btn{font:inherit;font-weight:900;font-size:22px;color:#2a1a00;background:var(--gold);border:3px solid #7a5200;border-radius:40px;padding:14px 0;width:100%;max-width:300px;cursor:pointer;box-shadow:0 5px 0 #7a5200,0 0 22px rgba(255,194,26,.5)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a5200}
+.btn.dk{background:#14102e;color:#ffd24d;border-color:var(--line);box-shadow:0 4px 0 #5a3d00;font-size:16px;padding:10px 0;max-width:140px}
+.crown{width:130px;filter:drop-shadow(0 0 14px #ffc21a)}
+#bar{width:240px;height:16px;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#14102e}
+#fill{height:100%;width:0;background:var(--gold)}
+.menu{display:flex;flex-direction:column;gap:16px;width:100%;align-items:center;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#14102e;border:2px solid var(--line);color:#ffd24d;padding:10px 22px;border-radius:20px;display:none;z-index:50}
+.hs{font-size:70px}
+/* game */
+#game{justify-content:flex-start;gap:12px;padding-top:max(14px,env(safe-area-inset-top))}
+.top{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.top div{background:#0c0a1c;border:2px solid var(--line);border-radius:12px;padding:6px 2px;font-size:12px;color:#ffd24d}
+.top b{display:block;font-size:22px;color:#fff}
+#board{width:100%;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px;background:#0c0a1c;border:3px solid var(--line);border-radius:14px;aspect-ratio:1;box-shadow:0 0 24px rgba(255,194,26,.35)}
+#board i{background:#1b1740;border-radius:5px}
+#board i.f,.pc i:not(.e){box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.12)}
+#board i.pv{outline:3px solid #ffd24d;outline-offset:-3px}
+#tray{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#0c0a1c;border:2px solid var(--line);border-radius:14px;padding:10px;height:130px}
+.slot{display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.pc{display:grid;gap:2px}.pc i{border-radius:4px}.pc i.e{visibility:hidden}
+.drag{position:fixed;z-index:9;pointer-events:none}
+.row{display:flex;gap:12px;width:100%;justify-content:center}
+#over{position:fixed;inset:0;background:rgba(8,6,24,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:20}
+#over.on{display:flex}
+</style>
+</head>
+<body>
+
+<div class="scr on" id="splash">
+<svg class="crown" viewBox="0 0 100 70"><path d="M8 58 L2 16 L28 36 L50 6 L72 36 L98 16 L92 58 Z" fill="#ffc21a" stroke="#7a5200" stroke-width="3"/><rect x="8" y="58" width="84" height="8" rx="3" fill="#c78a00"/><circle cx="50" cy="40" r="6" fill="#3a86ff"/><circle cx="28" cy="46" r="4" fill="#e8312f"/><circle cx="72" cy="46" r="4" fill="#27c93f"/></svg>
+<div class="gt big">AZK</div>
+<div class="gt sub">Crown Blast</div>
+<div class="rib">Play · Blast · Win</div>
+<button class="btn" id="bPlay">▶ PLAY</button>
+<div style="color:#ffd24d;font-style:italic">Think Smart, Blast More!</div>
+</div>
+
+<div class="scr" id="loading">
+<div class="gt sub">AZK Crown Blast</div>
+<div id="bar"><div id="fill"></div></div>
+<div style="color:#ffd24d">Loading...</div>
+</div>
+
+<div class="scr" id="menu">
+<div class="gt big" style="font-size:64px">AZK</div>
+<div class="gt sub" style="font-size:36px">Crown Blast</div>
+<div class="menu">
+<button class="btn" id="bStart">Start Game</button>
+<button class="btn" id="bMap">Map</button>
+<button class="btn" id="bScore">Highest Score</button>
+</div>
+</div>
+
+<div class="scr" id="scores">
+<div class="gt sub">Highest Score</div>
+<div class="gt hs" id="hs">0</div>
+<button class="btn" id="bBack">Back</button>
+</div>
+
+<div class="scr" id="game">
+<div class="gt sub" style="font-size:30px">AZK Crown Blast</div>
+<div class="top"><div>Score<b id="sc">0</b></div><div>Level<b id="lv">1</b></div><div>Best<b id="bs">0</b></div></div>
+<div id="board"></div>
+<div id="tray"></div>
+<div class="row"><button class="btn dk" id="bRestart">↻ Restart</button><button class="btn dk" id="bHome">⌂ Home</button></div>
+</div>
+
+<div id="over"><div class="gt sub">Game Over</div><div id="fin" style="font-size:20px"></div><button class="btn" id="again">Play Again</button><button class="btn dk" id="bHome2" style="max-width:300px">Home</button></div>
+<div id="toast"></div>
+
+<script>
+// ---- Customize here ----
+var NAME="AZK Crown Blast";
+var BG_IMAGE="";   // example: "images/bg.png" (put your picture in the images folder)
+var COLORS=["#2f7cff","#a63cf0","#e8312f","#ffc21a","#27c93f"];
+// ------------------------
+var N=8,GAP=2;
+var SHAPES=[[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1,1,1]],[[1],[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[1,1,1],[1,1,1]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,1],[1,0,0]],[[1,1,1],[0,0,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,1,1],[0,1,0]],[[1,1],[1,0]],[[1,1],[0,1]]];
+var grid,pieces,score,best=0,over,drag=null;
+function $(id){return document.getElementById(id)}
+document.title=NAME;
+if(BG_IMAGE)document.body.style.backgroundImage="url("+BG_IMAGE+")";
+try{best=+localStorage.getItem("azk_best")||0}catch(e){}
+var board=$("board"),tray=$("tray");
+function show(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.remove("on")});$(id).classList.add("on")}
+function toast(t){var el=$("toast");el.textContent=t;el.style.display="block";setTimeout(function(){el.style.display="none"},1600)}
+$("bPlay").onclick=function(){show("loading");var w=0,f=$("fill");var t=setInterval(function(){w+=4;f.style.width=w+"%";if(w>=100){clearInterval(t);setTimeout(function(){show("menu")},250)}},60)};
+$("bStart").onclick=function(){show("game");reset()};
+$("bMap").onclick=function(){toast("Map coming soon")};
+$("bScore").onclick=function(){$("hs").textContent=best;show("scores")};
+$("bBack").onclick=function(){show("menu")};
+$("bHome").onclick=$("bHome2").onclick=function(){$("over").classList.remove("on");show("menu")};
+$("bRestart").onclick=function(){reset()};
+$("again").onclick=function(){reset()};
+
+var cells=[];for(var k=0;k<N*N;k++){var c=document.createElement("i");board.appendChild(c);cells.push(c)}
+var slots=[];for(var s=0;s<3;s++){var d=document.createElement("div");d.className="slot";(function(i){d.addEventListener("pointerdown",function(e){start(e,i)})})(s);tray.appendChild(d);slots.push(d)}
+function newPieces(){pieces=[0,1,2].map(function(){return{m:SHAPES[Math.floor(Math.random()*SHAPES.length)],c:Math.floor(Math.random()*COLORS.length)+1}})}
+function reset(){grid=new Array(N*N).fill(0);score=0;over=false;newPieces();$("over").classList.remove("on");draw()}
+function pitch(){return (board.getBoundingClientRect().width-12+GAP)/N}
+function mk(p,cs){var m=p.m,e=document.createElement("div");e.className="pc";e.style.gridTemplateColumns="repeat("+m[0].length+","+cs+"px)";m.forEach(function(r){r.forEach(function(v){var i=document.createElement("i");i.style.width=i.style.height=cs+"px";if(v)i.style.background=COLORS[p.c-1];else i.className="e";e.appendChild(i)})});return e}
+function draw(){
+cells.forEach(function(el,i){el.className=grid[i]?"f":"";el.style.background=grid[i]?COLORS[grid[i]-1]:""});
+slots.forEach(function(sl,i){sl.innerHTML="";sl.style.opacity=1;if(pieces[i])sl.appendChild(mk(pieces[i],20))});
+$("sc").textContent=score;$("bs").textContent=best;$("lv").textContent=Math.floor(score/300)+1}
+function fits(p,r,c){var m=p.m;if(r<0||c<0||r+m.length>N||c+m[0].length>N)return false;for(var y=0;y<m.length;y++)for(var x=0;x<m[0].length;x++)if(m[y][x]&&grid[(r+y)*N+c+x])return false;return true}
+function start(e,i){if(over||!pieces[i])return;e.preventDefault();var cs=pitch()-GAP,el=mk(pieces[i],cs);el.classList.add("drag");document.body.appendChild(el);drag={i:i,el:el,p:pieces[i],cs:cs,r:-1,c:-1};slots[i].style.opacity=.25;move(e)}
+function move(e){if(!drag)return;var p=drag.p,w=p.m[0].length,h=p.m.length,pc=pitch(),x=e.clientX-w*pc/2,y=e.clientY-h*pc/2-70;drag.el.style.left=x+"px";drag.el.style.top=y+"px";var b=board.getBoundingClientRect(),pad=6;drag.c=Math.round((x-b.left-pad)/pc);drag.r=Math.round((y-b.top-pad)/pc);cells.forEach(function(el){el.classList.remove("pv")});if(fits(p,drag.r,drag.c))for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++)if(p.m[yy][xx])cells[(drag.r+yy)*N+drag.c+xx].classList.add("pv")}
+function end(){if(!drag)return;var d=drag;drag=null;d.el.remove();cells.forEach(function(el){el.classList.remove("pv")});if(fits(d.p,d.r,d.c))place(d);else slots[d.i].style.opacity=1}
+function place(d){var p=d.p,n=0;p.m.forEach(function(row,y){row.forEach(function(v,x){if(v){grid[(d.r+y)*N+d.c+x]=p.c;n++}})});
+var clr={},lines=0;for(var a=0;a<N;a++){var rf=true,cf=true;for(var b=0;b<N;b++){if(!grid[a*N+b])rf=false;if(!grid[b*N+a])cf=false}
+if(rf){lines++;for(b=0;b<N;b++)clr[a*N+b]=1}if(cf){lines++;for(b=0;b<N;b++)clr[b*N+a]=1}}
+for(var k in clr)grid[k]=0;
+score+=n+lines*10*lines;if(score>best){best=score;try{localStorage.setItem("azk_best",best)}catch(e){}}
+pieces[d.i]=null;if(!pieces.some(Boolean))newPieces();draw();check()}
+function check(){var ok=pieces.some(function(p){if(!p)return false;for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(fits(p,r,c))return true;return false});
+if(!ok){over=true;$("fin").textContent="Score: "+score+"   Best: "+best;$("over").classList.add("on")}}
+window.addEventListener("pointermove",move);window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+</script>
+</body>
+</html>
